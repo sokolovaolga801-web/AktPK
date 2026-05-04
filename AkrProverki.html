@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Сформировать акт проверки</title>
+    <!-- Подключаем jsPDF для генерации PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e9f0f5 0%, #d4e0ec 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        /* карточка с одной кнопкой */
+        .card {
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.2);
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            transition: all 0.2s;
+            border: 1px solid rgba(0, 100, 150, 0.2);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #0b3b5f;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: #2c5a7a;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* главная кнопка */
+        .btn-pdf {
+            background: #1f6392;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 5px 12px rgba(20, 80, 120, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: inherit;
+            border: 1px solid #7fc1f0;
+        }
+
+        .btn-pdf:hover {
+            background: #0e4a70;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px -8px #0e4a7040;
+        }
+
+        .btn-pdf:active {
+            transform: translateY(1px);
+        }
+
+        /* небольшой футер не мешает */
+        footer {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #5e7a93;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>📋 Акт проверки автокрана</h2>
+    <p>Нажмите кнопку, чтобы сформировать и скачать официальный акт проверки (PDF)</p>
+    <button class="btn-pdf" id="generateActBtn">
+        📄 Сформировать акт проверки
+    </button>
+</div>
+<footer>
+    Документ генерируется автоматически на основе выявленных нарушений
+</footer>
+
+<script>
+    (function() {
+        // Функция генерации и скачивания PDF-файла "Aktproverki.pdf"
+        async function generateAndDownloadPdf() {
+            // Используем jsPDF (импортирован как глобальный объект window.jspdf)
+            const { jsPDF } = window.jspdf;
+            
+            // Создаём документ A4, портретная ориентация
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            // Задаём шрифты (по умолчанию Helvetica)
+            doc.setFont('helvetica', 'normal');
+            
+            // === Содержание акта проверки ===
+            const currentDate = new Date().toLocaleString('ru-RU');
+            
+            // Заголовок
+            doc.setFontSize(18);
+            doc.setFont('helvetica', 'bold');
+            doc.text('АКТ ПРОВЕРКИ', 105, 25, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('(внеплановой) опасного производственного объекта', 105, 33, { align: 'center' });
+            
+            // Линия
+            doc.line(20, 40, 190, 40);
+            
+            // Реквизиты
+            doc.setFontSize(11);
+            doc.text(`Дата составления: ${currentDate}`, 20, 55);
+            doc.text('Место составления: г. Екатеринбург, промышленная площадка ООО "ТехноСервис"', 20, 63);
+            doc.text('Инспектор: Иванов И.И. (инженер по промышленной безопасности)', 20, 71);
+            
+            // Объект проверки
+            doc.setFont('helvetica', 'bold');
+            doc.text('Объект проверки:', 20, 85);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Автокран Liebherr LTM 1050, заводской номер 542/2021', 20, 93);
+            doc.text('Тип ОПО: опасный производственный объект III класса опасности', 20, 101);
+            
+            // Результаты осмотра
+            doc.setFont('helvetica', 'bold');
+            doc.text('Выявленные нарушения (скрытые дефекты):', 20, 118);
+            doc.setFont('helvetica', 'normal');
+            
+            const violations = [
+                '1. Трещина по основному металлу выдвижной стрелы (критический дефект). Нарушение ФНП №461 п. 146.',
+                '2. Трещина в основании выносной опоры (аутригера) — риск опрокидывания крана.',
+                '3. Износ реборды ходового колеса и трещины на поверхности катания (опасность схода с рельсов).',
+                '4. Отсутствие актуальной документации по техническому освидетельствованию (нарушение ФНП №461, пп. 23-28).'
+            ];
+            
+            let y = 128;
+            for (let v of violations) {
+                doc.text(v, 20, y);
+                y += 7;
+            }
+            
+            // Предписание
+            y += 4;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Предписание:', 20, y);
+            y += 6;
+            doc.setFont('helvetica', 'normal');
+            doc.text('🚫 Запретить эксплуатацию автокрана до полного устранения вышеуказанных дефектов', 20, y);
+            y += 7;
+            doc.text('и проведения внеочередного технического освидетельствования.', 20, y);
+            
+            // Подписи
+            y += 15;
+            doc.line(30, y, 80, y);
+            doc.line(110, y, 160, y);
+            y += 5;
+            doc.setFontSize(9);
+            doc.text('(подпись инспектора)', 35, y);
+            doc.text('(подпись представителя организации)', 115, y);
+            
+            // Нижний колонтитул
+            doc.setFontSize(8);
+            doc.text('Документ сформирован автоматически в системе производственного контроля ОПО', 105, 280, { align: 'center' });
+            
+            // Сохраняем PDF с именем "Aktproverki.pdf"
+            doc.save('Aktproverki.pdf');
+        }
+        
+        // Привязываем к кнопке
+        const btn = document.getElementById('generateActBtn');
+        if (btn) {
+            btn.addEventListener('click', generateAndDownloadPdf);
+            // поддержка клавиатуры
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    generateAndDownloadPdf();
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>
